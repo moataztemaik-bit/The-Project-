@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mizan - Financial Dashboard</title>
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playwrite+IE:wght@100..400&display=swap" rel="stylesheet">
+
+    <style>
+        /* ── 🎨 CSS VARIABLES (تعريف ألوان البراند الأخضر والذهبي) ── */
+        :root {
+            --green-dark: #0f2d1c;
+            --green-mid: #1a4d2e;
+            --green-light: #2e7d4f;
+            --green-accent: #a8d5b5;
+            --gold: #c9a84c;
+            --gold-light: #fffbf0;
+            --white: #ffffff;
+            --surface: #f4f7f5;
+            --muted: #557c65;
+            --danger: #e53e3e;
+            --danger-bg: #fff5f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--surface);
+            color: var(--green-mid);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .navbar {
+      background-color: rgba(15,45,28,0.92) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(201,168,76,0.25) !important;
+      padding: 12px 0;
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .navbar-brand { color: #c9a84c !important; font-weight: 700; font-size: 22px; letter-spacing: 1.5px; }
+    .navbar .fa-scale-balanced { color: #c9a84c; font-size: 17px; }
+    .navbar .nav-link { color: rgba(255,255,255,0.82) !important; font-size: 14px; font-weight: 500; padding: 7px 14px !important; border-radius: 50px; transition: all 0.25s; }
+    .navbar .nav-link:hover, .navbar .nav-link.active { background-color: #2e7d4f !important; color: #fff !important; }
+    .dropdown-menu { background-color: #0f2d1c !important; border: 1px solid rgba(201,168,76,0.2) !important; border-radius: 10px; overflow: hidden; }
+    .dropdown-item { color: #e8d49a !important; font-size: 14px; font-weight: 500; transition: 0.2s; }
+    .dropdown-item:hover { background-color: #2e7d4f !important; color: #fff !important; }
+    .navbar .btn-success { background-color: #c9a84c !important; border-color: #c9a84c !important; color: #0f2d1c !important; font-weight: 700; font-size: 13px; border-radius: 50px; padding: 7px 20px; transition: 0.25s; }
+    .navbar .btn-success:hover { background-color: #e8d49a !important; border-color: #e8d49a !important; color: #0f2d1c !important; }
+    .navbar-toggler { border-color: rgba(201,168,76,0.35) !important; }
+    .navbar-toggler-icon { filter: invert(1); }
+    .group { display: flex; align-items: center; position: relative; max-width: 210px; }
+    .group .icon { position: absolute; left: 12px; fill: rgba(255,255,255,0.45); width: 15px; height: 15px; pointer-events: none; }
+    .input { width: 100%; height: 38px; padding: 0 14px 0 34px; border: 1.5px solid transparent; border-radius: 50px !important; background-color: rgba(255,255,255,0.1); color: #fff; font-size: 13px; outline: none; transition: 0.3s; margin: 0 !important; }
+    .input::placeholder { color: rgba(255,255,255,0.4); }
+    .input:focus, .input:hover { border-color: #c9a84c; background-color: rgba(255,255,255,0.15); box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+
+        .user-profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(201, 168, 76, 0.15);
+            padding: 6px 16px;
+            border-radius: 50px;
+            border: 1px solid rgba(201, 168, 76, 0.3);
+        }
+
+        .user-profile-badge i { color: var(--gold); }
+        .user-profile-badge span { font-size: 13.5px; font-weight: 600; color: var(--white); }
+
+        /* ── DASHBOARD CONTAINER ── */
+        .dashboard-container {
+            display: flex;
+            flex: 1;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: 260px;
+            background-color: #143e26;
+            color: var(--white);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li { margin-bottom: 12px; }
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #b3c6bb;
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .sidebar-menu li.active a, .sidebar-menu a:hover {
+            background-color: var(--green-dark);
+            color: var(--white);
+            border-left: 4px solid var(--gold);
+        }
+
+        .sidebar-menu a:hover i { color: var(--gold); }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-logout:hover { background-color: var(--danger); color: var(--white); }
+
+        /* ── MAIN CONTENT AREA ── */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            background-color: var(--surface);
+        }
+
+        .page-content { display: none; }
+        .page-content.active-page { display: block; }
+
+        .welcome-section h1 { font-size: 28px; color: var(--green-dark); }
+        .welcome-section span { color: var(--gold); }
+        .welcome-section p { color: var(--muted); font-size: 14px; margin-top: 4px; margin-bottom: 32px;}
+
+        /* ── METRICS GRID ── */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(26, 77, 46, 0.04);
+            border-left: 5px solid var(--green-mid);
+        }
+        .card.card-accent {
+            border-left-color: var(--gold);
+            background: linear-gradient(135deg, var(--white) 0%, var(--gold-light) 100%);
+        }
+        .card-header-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .card-header-box i { font-size: 20px; color: var(--green-mid); }
+        .card.card-accent .card-header-box i { color: var(--gold); }
+        .card-value { font-size: 26px; font-weight: 700; color: var(--green-dark); }
+
+        /* ── SERVICES & TOOLS ── */
+        .services-section h2, .account-details-section h2, .page-header-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--green-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .service-box {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(26, 77, 46, 0.04);
+            border: 1px solid rgba(46,125,79,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.25s;
+        }
+        .service-box:hover { transform: translateY(-5px); border-color: var(--gold); }
+        .service-box h3 { font-size: 18px; color: var(--green-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;}
+        .service-box h3 i { color: var(--gold); }
+        .service-box p { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; line-height: 1.5;}
+        
+        .btn-service {
+            background-color: var(--green-mid);
+            color: var(--gold);
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .btn-service:hover { background-color: var(--green-light); color: var(--white); }
+
+        /* ── INFO BOX & STATUS BAR ── */
+        .info-box {
+            background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+            width: 100%;
+            margin: 20px 0;
+            padding: 18px 28px;
+            border-radius: 16px;
+            text-align: center;
+            color: var(--white);
+            font-size: 1rem;
+            line-height: 1.8;
+            box-shadow: 0 4px 20px rgba(26, 77, 46, 0.25);
+        }
+        .info-box strong { color: var(--gold); }
+
+        .status-bar {
+            width: 100%;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .status-bar > span { font-weight: 700; color: var(--green-dark); font-size: 1.05rem; }
+        .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+        
+        .stat-box {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 12px 22px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(26, 77, 46, 0.1);
+            min-width: 120px;
+            border-top: 3px solid var(--green-light);
+        }
+        .stat-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; text-transform: uppercase; }
+        .stat-val { display: block; font-size: 18px; font-weight: 800; color: var(--green-dark); }
+        .stat-val.paid { color: var(--green-light); }
+        .stat-val.pending { color: var(--danger); }
+
+        /* ── INSTALLMENT LIST & CARDS ── */
+        .content-box { width: 100%; margin: 20px 0; }
+        .empty-text { text-align: center; color: var(--muted); margin: 20px 0; font-weight: 600; font-size: 1.1rem; }
+        
+        .installment-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(26, 77, 46, 0.05);
+            border-left: 4px solid var(--green-mid);
+            direction: rtl; /* متوافق مع مدخلات النموذج العربي */
+        }
+        .card-info { flex: 1; text-align: right; }
+        .card-name { font-size: 16px; font-weight: 600; color: var(--green-dark); }
+        .card-meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+        .card-right { text-align: left; display: flex; align-items: center; gap: 15px; }
+        .card-amount { font-size: 16px; font-weight: bold; color: var(--green-dark); }
+        
+        .badge { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+        .status-paid { background: #EAF3DE; color: var(--green-mid); }
+        .status-pending { background: #FFF8EC; color: #BA7517; }
+        .status-late { background: var(--danger-bg); color: var(--danger); }
+
+        .del-btn {
+            background: none; border: none; cursor: pointer; font-size: 16px; color: #aaa; padding: 6px; border-radius: 8px; transition: 0.2s;
+        }
+        .del-btn:hover { background: var(--danger-bg); color: var(--danger); }
+
+        /* ── FORM STYLES ── */
+        #form {
+            width: 100%; margin: 28px 0; background: var(--white); border: none; border-radius: 20px; padding: 30px 34px;
+            box-shadow: 0 4px 24px rgba(26, 77, 46, 0.12); border-top: 4px solid var(--gold); text-align: right;
+        }
+        #form legend { font-size: 1.1rem; font-weight: 800; color: var(--green-dark); padding: 0 10px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+        .form-group label { font-size: 13px; color: var(--green-dark); font-weight: 700; }
+        .form-group input, .form-group select {
+            padding: 11px 14px; border: 1.5px solid var(--green-accent); border-radius: 12px; font-size: 14px; outline: none; background: var(--white);
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--green-mid); box-shadow: 0 0 0 3px rgba(46, 125, 79, 0.12); }
+        .submit-btn {
+            width: 100%; margin-top: 24px; padding: 13px; background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+            color: var(--white); border: none; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; transition: 0.2s;
+        }
+        .submit-btn:hover { opacity: 0.92; }
+
+        /* ── PERSONAL INFO ── */
+        .account-details-section { background: var(--white); padding: 30px; border-radius: 16px; box-shadow: 0 4px 12px rgba(26, 77, 46, 0.04); }
+        .details-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+        .detail-item { display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid #f0f4f1; padding-bottom: 10px; }
+        .detail-item span.label { font-size: 13px; color: var(--muted); font-weight: 600; }
+        .detail-item span.value { font-size: 16px; color: var(--green-dark); font-weight: 500; }
+
+        /* ── CURRENCY CONVERTER ── */
+        .converter-wrap { background: var(--white); padding: 32px; border-radius: 16px; box-shadow: 0 4px 12px rgba(26, 77, 46, 0.04); max-width: 500px; }
+        .form-input-group { margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+        .form-input-group label { font-size: 14px; font-weight: 600; color: var(--green-mid); }
+        .form-input-group input, .form-input-group select { padding: 12px; border: 1px solid #d1e0d7; border-radius: 8px; font-size: 15px; color: var(--green-dark); }
+        .convert-result { margin-top: 24px; padding: 16px; background: #f0f6f2; border-radius: 8px; border-left: 4px solid var(--gold); font-size: 18px; font-weight: 700; color: var(--green-dark); display: none; }
+
+        /* ── EXPENSE ORGANIZER (ALLOCATION) ── */
+        #money-display-box { background-color: var(--green-mid); border-radius: 20px; height: 70px; width: 240px; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        #money-val { font-size: 30px; font-weight: bold; color: var(--gold); text-align: center; }
+        #bigdiv { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        
+        .expense-card {
+            height: 380px; width: 280px; border: 5px solid var(--green-dark); border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; gap: 14px; text-align: center; background-color: var(--white); transition: 0.3s;
+        }
+        .expense-card:hover { border-color: var(--gold); transform: translateY(-4px); box-shadow: 0 8px 24px rgba(26, 77, 46, 0.15); }
+        .expense-card h3 { font-size: 1.1rem; font-weight: bold; color: var(--green-dark); }
+        .expense-card p { font-size: 0.9rem; line-height: 1.7; color: #3a3a3a; }
+        
+        .progress-ring { height: 100px; width: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .progress-inner { background-color: var(--surface); height: 80px; width: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: bold; color: var(--green-dark); }
+        
+        #progress1 { background: conic-gradient(var(--green-light) 0% 50%, #ddd 50% 100%); }
+        #progress2 { background: conic-gradient(var(--gold) 0% 30%, #ddd 30% 100%); }
+        #progress3 { background: conic-gradient(var(--green-dark) 0% 20%, #ddd 20% 100%); }
+        .salary-share { font-size: 1.2rem; font-weight: bold; color: var(--green-light); }
+
+       .footer {
+      background: #080f0b;
+      border-top: 1px solid rgba(201,168,76,0.25);
+      padding: 36px 0 24px;
+      text-align: center;
+    }
+    .footer-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      color: var(--gold);
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+    }
+    .footer-tagline { font-size: 12px; color: rgba(255,255,255,0.3); margin-bottom: 20px; }
+    .footer-socials { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
+    .footer-social {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      text-decoration: none;
+      transition: 0.25s;
+    }
+    .footer-social:hover { transform: translateY(-2px); }
+    #f-twitter:hover  { background: rgba(29,161,242,0.15); color: #1da1f2; border-color: rgba(29,161,242,0.3); }
+    #f-linkedin:hover { background: rgba(0,119,181,0.15); color: #0077b5; border-color: rgba(0,119,181,0.3); }
+    #f-youtube:hover  { background: rgba(255,0,0,0.15); color: #ff4444; border-color: rgba(255,0,0,0.3); }
+    #f-facebook:hover { background: rgba(24,119,242,0.15); color: #1877f2; border-color: rgba(24,119,242,0.3); }
+    .footer-copy { font-size: 12px; color: rgba(255,255,255,0.2); }
+    .footer-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 20px auto; width: 120px; }
+/* From Uiverse.io by hakemdamer222 */ 
+button,
+button:focus {
+  font-size: 10px;
+  padding: 5px 15px;
+  border-radius: 0.7rem;
+  background-image: linear-gradient(rgb(46, 125, 79), rgb(46, 125, 79));
+  border: 2px solid rgb(50, 50, 50);
+  border-bottom: 5px solid rgb(50, 50, 50);
+  box-shadow: 0px 1px 6px 0px green;
+  transform: translate(-3px, -3px);
+  cursor: pointer;
+  transition: 0.2s;
+  transition-timing-function: linear;
+  color:white;
+}
+
+button:active {
+  transform: translate(0, 0);
+  border-bottom: 2px solid rgb(50, 50, 50);
+}
+
+
+    </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg" dir="ltr">
+    <div class="container-fluid ms-4">
+      <div class="d-flex align-items-center gap-2">
+        <i class="fa-solid fa-scale-balanced"></i>
+        <a class="navbar-brand" href="../index.html">El Mizan</a>
+      </div>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a class="nav-link rounded-pill" href="../index.html">Home</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle rounded-pill active" href="green_admin_dashboard.html" role="button" data-bs-toggle="dropdown">What can we do</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item rounded-pill" href="../HTML/Currency_conversion.html">Convert Currencies</a></li>
+              <li><a class="dropdown-item rounded-pill active" href="../HTML/Installment Tracker.html">Installment Tracker</a></li>
+              <li><a class="dropdown-item rounded-pill" href="../HTML/Expenses allocation.html">Expenses Allocation</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link rounded-pill" href="../index.html#moataz">Services</a></li>
+          <li class="nav-item"><a class="nav-link rounded-pill" href="Contact.html">Contact</a></li>
+          <li class="nav-item"><a class="nav-link rounded-pill" href="../HTML/About.html">About</a></li>
+        </a></li>
+    </ul>
+        <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0 me-4">
+          <div class="group">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path d="M21.53 20.47l-3.66-3.66C19.195 15.24 20 13.214 20 11c0-4.97-4.03-9-9-9s-9 4.03-9 9 4.03 9 9 9c2.215 0 4.24-.804 5.808-2.13l3.66 3.66c.147.146.34.22.53.22s.385-.073.53-.22c.295-.293.295-.767.002-1.06zM3.5 11c0-4.135 3.365-7.5 7.5-7.5s7.5 3.365 7.5 7.5-3.365 7.5-7.5 7.5-7.5-3.365-7.5-7.5z"/>
+            </svg>
+            <input class="input" type="search" placeholder="Search For Services">
+          </div>
+          <a href="#khaled" class="btn btn-success rounded-pill" id="navAuthArea">Sign up</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+
+    <div class="dashboard-container">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li id="menu-dash" class="active"><a onclick="switchPage('dashboardMain')"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+                <li id="menu-calc"><a onclick="switchPage('currencyPage')"><i class="fa-solid fa-coins"></i> Convert Currencies</a></li>
+                <li id="menu-inst"><a onclick="switchPage('installmentPage')"><i class="fa-solid fa-calendar-check"></i> Installments</a></li>
+                <li id="menu-exp"><a onclick="switchPage('expensesPage')"><i class="fa-solid fa-wallet"></i> Expense Organizer</a></li>
+            </ul>
+            <button class="btn-logout" onclick="handleLogout()">
+                <i class="fa-solid fa-right-from-bracket"></i> Log Out
+            </button>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            
+            <!-- 🏠 الصفحة الرئيسية للداتشبورد -->
+            <div id="dashboardMain" class="page-content active-page">
+                <section class="welcome-section">
+                    <h1>Welcome back, <span id="welcomeUserName">Moataz</span>!</h1>
+                    <p>Here is your current financial status overview.</p>
+                </section>
+
+                <section class="metrics-grid">
+                    <div class="card">
+                        <div class="card-header-box"><span>MONTHLY INCOME</span><i class="fa-solid fa-money-check-dollar"></i></div>
+                        <div class="card-value" id="displaySalary">50,000.00 EGP</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header-box"><span>BANK BALANCE</span><i class="fa-solid fa-building-columns"></i></div>
+                        <div class="card-value" id="displayBalance">120,500.00 EGP</div>
+                    </div>
+                    <div class="card card-accent">
+                        <div class="card-header-box"><span>TOTAL LIQUID WEALTH</span><i class="fa-solid fa-money-bill-wave"></i></div>
+                        <div class="card-value" id="displayTotalWealth">170,500.00 EGP</div>
+                    </div>
+                </section>
+
+                <section class="services-section">
+                    <h2><i class="fa-solid fa-cubes"></i> Financial Tools & Services</h2>
+                    <div class="services-grid">
+                        <div class="service-box">
+                            <div>
+                                <h3><i class="fa-solid fa-comments-dollar"></i> Convert Currencies</h3>
+                                <p>In our project you can convert dollar to Egyptian pound in easily way.</p>
+                            </div>
+                            <button class="btn-service" onclick="switchPage('currencyPage')">Open Inside Dashboard</button>
+                        </div>
+                        <div class="service-box">
+                            <div>
+                                <h3><i class="fa-solid fa-receipt"></i> Installment Tracker</h3>
+                                <p>A personal installment tracker that logs your payment plans, tracks paid vs remaining, and visualizes progress.</p>
+                            </div>
+                            <button class="btn-service" onclick="switchPage('installmentPage')">Open Inside Dashboard</button>
+                        </div>
+                        <div class="service-box">
+                            <div>
+                                <h3><i class="fa-solid fa-chart-line"></i> Expense Organizer</h3>
+                                <p>A personal expense tracker that logs your spending, sorts it by category, and visualizes it in a chart.</p>
+                            </div>
+                            <button class="btn-service" onclick="switchPage('expensesPage')">Open Inside Dashboard</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="account-details-section">
+                    <h2><i class="fa-solid fa-id-card"></i> Personal Information</h2>
+                    <div class="details-list">
+                        <div class="detail-item"><span class="label">Full Name</span><span class="value" id="profileFullName">Moataz Arafat</span></div>
+                        <div class="detail-item"><span class="label">Email Address</span><span class="value" id="profileEmail">moataztemaik@gmail.com</span></div>
+                        <div class="detail-item"><span class="label">Preferred Currency</span><span class="value" id="profileCurrency">EGP - Egyptian Pound</span></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 🪙 1. صفحة تحويل العملات -->
+            <div id="currencyPage" class="page-content">
+                <section class="welcome-section">
+                    <h1><i class="fa-solid fa-coins" style="color: #c9a84c;"></i> Currency Conversion Tool</h1>
+                    <p>Convert your financial liquidity between different currencies easily.</p>
+                </section>
+                
+                <div class="converter-wrap">
+                    <div class="form-input-group">
+                        <label>Amount</label>
+                        <input type="number" id="convertAmount" placeholder="Enter amount..." value="1">
+                    </div>
+                    <div class="form-input-group">
+                        <label>From</label>
+                        <select id="fromCurrency">
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="EGP">EGP - Egyptian Pound</option>
+                        </select>
+                    </div>
+                    <div class="form-input-group">
+                        <label>To</label>
+                        <select id="toCurrency">
+                            <option value="EGP">EGP - Egyptian Pound</option>
+                            <option value="USD">USD - US Dollar</option>
+                        </select>
+                    </div>
+                    <button class="btn-service" style="width:100%; padding:14px;" onclick="performConversion()">Convert Now</button>
+                    <div id="conversionResultBox" class="convert-result"></div>
+                </div>
+            </div>
+
+            <!-- 📝 2. صفحة متابع الأقساط -->
+            <div id="installmentPage" class="page-content">
+                <section class="welcome-section">
+                    <h1><i class="fa-solid fa-receipt" style="color: #c9a84c;"></i> Installment Tracker</h1>
+                    <p>Manage your upcoming installments and active billing cycles.</p>
+                </section>
+                
+                <div class="info-box">
+                    <p>This section allows you to <strong>view, add,</strong> or <strong>delete</strong> your current installments.</p>
+                </div>
+                
+                <div class="status-bar">
+                    <div class="stats">
+                        <div class="stat-box"><span class="stat-label">إجمالي الأقساط</span><span class="stat-val" id="totalCount">0</span></div>
+                        <div class="stat-box"><span class="stat-label">مدفوع</span><span class="stat-val paid" id="totalPaid">0 ج.م</span></div>
+                        <div class="stat-box"><span class="stat-label">متبقي</span><span class="stat-val pending" id="totalPending">0 ج.م</span></div>
+                    </div>
+                    <span>الوضع المالي للأقساط</span>
+                </div>
+                
+                <div class="content-box">
+                    <div class="empty-state" id="emptyMsg"><p class="empty-text">No installments recorded yet.</p></div>
+                    <div id="installmentsList"></div>
+                </div>
+                
+                <fieldset id="form">
+                    <legend>إضافة قسط شهري جديد</legend>
+                    <div class="form-row">
+                        <div class="form-group"><label for="amount">المبلغ الشهري</label><input type="number" id="amount" placeholder="0" min="0"></div>
+                        <div class="form-group"><label for="installmentName">اسم القسط</label><input type="text" id="installmentName" placeholder="مثال: قسط اللاب توب، كورسات..." style="direction: rtl;"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="appointment">تاريخ الاستحقاق</label><input type="date" id="appointment"></div>
+                        <div class="form-group">
+                            <label for="status">الحالة</label>
+                            <select id="status"style="direction: rtl;">
+                                <option value="pending">معلق</option>
+                                <option value="paid">مدفوع</option>
+                                <option value="late">متأخر</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group"><label for="notes">ملاحظات</label><input type="text" id="notes" placeholder="أي تفاصيل إضافية" style="direction: rtl;"></div>
+                    <button class="submit-btn" onclick="addInstallment()"><i class="fa fa-plus"></i> إضافة القسط</button>
+                </fieldset>
+            </div>
+
+            <!-- 📊 3. صفحة منظم المصاريف -->
+            <div id="expensesPage" class="page-content">
+                <section class="welcome-section">
+                    <h1><i class="fa-solid fa-chart-line" style="color: #c9a84c;"></i> Expense Organizer</h1>
+                    <p>Track your categories allocations and visual graph outputs.</p>
+                </section>
+                
+                <div style="background:#fff; padding:30px; border-radius:16px; box-shadow: 0 4px 12px rgba(26, 77, 46, 0.04);">
+                    <div class="info-box" style="margin-top:0;">
+                        <p>In this section, expenses will be divided in <strong>the best possible way</strong> based on your salary to suit your lifestyle.</p>
+                    </div>
+                    
+                    <div id="money-display-box"><p id="money-val"></p></div>
+                    
+                    <div id="bigdiv">
+                        <div class="expense-card">
+                            <div class="progress-ring" id="progress1"><div class="progress-inner">50%</div></div>
+                            <p class="salary-share" id="thehalf"></p>
+                            <h3>Your basic fixed expenses</h3>
+                            <p>🏠 Rent / Housing<br>🍞 Food & Groceries<br>🚍 Transportation<br>💡 Utilities</p>
+                        </div>
+                        <div class="expense-card">
+                            <div class="progress-ring" id="progress2"><div class="progress-inner">30%</div></div>
+                            <p class="salary-share" id="thethird"></p>
+                            <h3>Variable personal expenses</h3>
+                            <p>🎬 Entertainment<br>👕 Clothing & Accessories<br>✈️ Travel & Vacations<br>🎁 Gifts & Celebrations</p>
+                        </div>
+                        <div class="expense-card">
+                            <div class="progress-ring" id="progress3"><div class="progress-inner">20%</div></div>
+                            <p class="salary-share" id="thefifth"></p>
+                            <h3>For saving and investing</h3>
+                            <p>💰 Saving Money<br>🪙 Gold Investment<br>📈 Stock Market<br>🏠 Real Estate</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- FOOTER -->
+   <footer class="footer">
+    <div class="footer-brand"><b>El Mizan</b></div>
+    <p class="footer-tagline">Your balance, in every sense.</p>
+    <div class="footer-socials">
+      <a href="https://twitter.com"  target="_blank" class="footer-social" id="f-twitter"><i class="bi bi-twitter"></i></a>
+      <a href="https://linkedin.com" target="_blank" class="footer-social" id="f-linkedin"><i class="bi bi-linkedin"></i></a>
+      <a href="https://youtube.com"  target="_blank" class="footer-social" id="f-youtube"><i class="bi bi-youtube"></i></a>
+      <a href="https://facebook.com" target="_blank" class="footer-social" id="f-facebook"><i class="bi bi-facebook"></i></a>
+    </div>
+    <div class="footer-divider"></div>
+    <p class="footer-copy">&copy; 2025 El Mizan · All rights reserved.</p>
+  </footer>
+<script>
+
+  function checkUserLogin() {
+    const savedName = localStorage.getItem("userFirstName");
+    const navAuthArea = document.getElementById("navAuthArea");
+    if (!savedName || !navAuthArea) return;
+
+    navAuthArea.outerHTML = `
+        <div id="navAuthArea" style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Segoe UI', sans-serif;
+            white-space: nowrap;
+        ">
+            <span style="
+                background-color: #c9a84c;
+                color: #0f2d1c;
+                font-weight: 700;
+                font-size: 13px;
+                padding: 5px 14px;
+                border-radius: 50px;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            ">
+                <i class="fa-solid fa-user" style="font-size: 11px;"></i>
+                ${savedName}
+            </span>
+            <button onclick="logoutUser()" style="
+                font-size: 12px;
+                font-weight: 600;
+                font-family: 'Segoe UI', sans-serif;
+                padding: 5px 12px;
+                border: 1px solid rgba(201,168,76,0.4);
+                border-radius: 50px;
+                color: rgba(255,255,255,0.75);
+                background: transparent;
+                cursor: pointer;
+            "
+            onmouseover="this.style.background='#e53e3e'; this.style.color='#fff'; this.style.borderColor='#e53e3e';"
+            onmouseout="this.style.background='transparent'; this.style.color='rgba(255,255,255,0.75)'; this.style.borderColor='rgba(201,168,76,0.4)';"
+            >Log out</button>
+        </div>
+    `;
+}
+
+function logoutUser() {
+    localStorage.removeItem("userFirstName");
+    localStorage.removeItem("salary");
+    window.location.reload();
+}
+
+document.addEventListener("DOMContentLoaded", checkUserLogin);
+    </script>   
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        function checkUserLogin() {
+    // جلب البيانات الكرتونية التي قمنا بحفظها
+    const storedData = localStorage.getItem("userData");
+    if (!storedData) return;
+
+    // تحويل البيانات من نص إلى كائن برمجي نقدر نقرأ منه
+    const user = JSON.parse(storedData);
+    const savedName = user.firstName; 
+
+    const navAuthArea = document.getElementById("navAuthArea");
+    const headerAuth  = document.getElementById("headerAuthArea");
+
+    // تغيير زر الـ Sign up في النافبار إلى اسم المستخدم وزر الخروج
+    if (navAuthArea) {
+        navAuthArea.outerHTML = `
+            <div id="navAuthArea" style="display:flex;align-items:center;gap:8px;white-space:nowrap;">
+                <span style="background:#c9a84c;color:#0f2d1c;font-weight:700;font-size:13px;padding:5px 14px;border-radius:50px;display:flex;align-items:center;gap:6px;">
+                    <i class="fa-solid fa-user" style="font-size:11px;"></i>${savedName}
+                </span>
+                <button onclick="logoutUser()" style="font-size:12px;font-weight:600;font-family:'Segoe UI',sans-serif;padding:5px 12px;border:1px solid rgba(201,168,76,0.4);border-radius:50px;color:rgba(255,255,255,0.75);background:transparent;cursor:pointer;"
+                    onmouseover="this.style.background='#e53e3e';this.style.color='#fff';this.style.borderColor='#e53e3e';"
+                    onmouseout="this.style.background='transparent';this.style.color='rgba(255,255,255,0.75)';this.style.borderColor='rgba(201,168,76,0.4)';"
+                >Log out</button>
+            </div>`;
+    }
+
+    // تغيير أزرار الـ Hero في الصفحة الرئيسية لتظهر رسالة الترحيب وزر الدخول للداتشبورد
+    if (headerAuth) {
+        headerAuth.innerHTML = `
+            <span class="text-light fs-4 fw-medium">Welcome back, <span style="color:#c9a84c;">${savedName}</span>!</span>
+            <a href="HTML/green_admin_dashboard.html" class="btn btn-success rounded-pill px-4">Go to Dashboard</a>
+        `;
+    }
+}
+
+function logoutUser() {
+    // مسح البيانات من المتصفح عند الضغط على Log out
+    localStorage.removeItem("userData");
+    localStorage.removeItem("userFirstName");
+    localStorage.removeItem("salary");
+    window.location.reload();
+}
+
+        // قيمة راتب افتراضية من الـ Dashboard مربوطة بالحسابات
+        const userSalary = 50000; 
+
+        // قائمة لتخزين الأقساط ديناميكياً
+        let installments = [];
+
+        // تشغيل أولي لحسابات صفحة المصاريف بناءً على راتب المستخدم المكتوب فوق
+        document.getElementById('money-val').innerText = userSalary.toLocaleString() + " EGP";
+        document.getElementById('thehalf').innerText = (userSalary * 0.5).toLocaleString() + " EGP";
+        document.getElementById('thethird').innerText = (userSalary * 0.3).toLocaleString() + " EGP";
+        document.getElementById('thefifth').innerText = (userSalary * 0.2).toLocaleString() + " EGP";
+
+        /* ── 🔄 NAVIGATION SYSTEM ── */
+        function switchPage(pageId) {
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => page.classList.remove('active-page'));
+
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active-page');
+            }
+
+            const menuItems = document.querySelectorAll('.sidebar-menu li');
+            menuItems.forEach(item => item.classList.remove('active'));
+
+            if (pageId === 'dashboardMain')    document.getElementById('menu-dash').classList.add('active');
+            if (pageId === 'currencyPage')      document.getElementById('menu-calc').classList.add('active');
+            if (pageId === 'installmentPage')   document.getElementById('menu-inst').classList.add('active');
+            if (pageId === 'expensesPage')      document.getElementById('menu-exp').classList.add('active');
+        }
+
+        /* ── 🪙 CURRENCY CONVERTER LOGIC ── */
+        function performConversion() {
+            const amount = parseFloat(document.getElementById('convertAmount').value);
+            const from = document.getElementById('fromCurrency').value;
+            const to = document.getElementById('toCurrency').value;
+            const resultBox = document.getElementById('conversionResultBox');
+
+            if (isNaN(amount) || amount <= 0) {
+                alert("Please enter a valid amount.");
+                return;
+            }
+
+            // سعر تحويل افتراضي مستقر
+            const usdToEgpRate = 48.50; 
+            let result = 0;
+
+            if (from === to) {
+                result = amount;
+            } else if (from === "USD" && to === "EGP") {
+                result = amount * usdToEgpRate;
+            } else if (from === "EGP" && to === "USD") {
+                result = amount / usdToEgpRate;
+            }
+
+            resultBox.style.display = "block";
+            resultBox.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--green-light)"></i> Result: ${amount} ${from} = ${result.toFixed(2)} ${to}`;
+        }
+
+        /* ── 📝 INSTALLMENT TRACKER LOGIC ── */
+        function updateInstallmentUI() {
+            const listContainer = document.getElementById('installmentsList');
+            const emptyMsg = document.getElementById('emptyMsg');
+            
+            // حساب الإحصائيات لحظياً
+            let totalCount = installments.length;
+            let totalPaid = 0;
+            let totalPending = 0;
+
+            listContainer.innerHTML = "";
+
+            if (totalCount === 0) {
+                emptyMsg.style.display = "block";
+            } else {
+                emptyMsg.style.display = "none";
+                
+                installments.forEach((item, index) => {
+                    if (item.status === "paid") totalPaid += item.amount;
+                    else totalPending += item.amount; // المعلق والمتأخر يعتبر متبقي
+
+                    // تحديد كلاس الحالة المناسب للـ Badge
+                    let statusClass = "status-pending";
+                    let statusText = "معلق";
+                    if (item.status === "paid") { statusClass = "status-paid"; statusText = "مدفوع"; }
+                    if (item.status === "late") { statusClass = "status-late"; statusText = "متأخر"; }
+
+                    // إنشاء الكارت الخاص بالقسط
+                    const card = document.createElement('div');
+                    card.className = "installment-card";
+                    card.innerHTML = `
+                        <button class="del-btn" onclick="deleteInstallment(${index})"><i class="fa-solid fa-trash"></i></button>
+                        <div class="card-right">
+                            <span class="badge ${statusClass}">${statusText}</span>
+                            <span class="card-amount">${item.amount.toLocaleString()} ج.م</span>
+                        </div>
+                        <div class="card-info">
+                            <div class="card-name">${item.name}</div>
+                            <div class="card-meta">تاريخ الاستحقاق: ${item.date} ${item.notes ? `| ${item.notes}` : ''}</div>
+                        </div>
+                    `;
+                    listContainer.appendChild(card);
+                });
+            }
+
+            // تحديث أرقام الـ Status Bar
+            document.getElementById('totalCount').innerText = totalCount;
+            document.getElementById('totalPaid').innerText = totalPaid.toLocaleString() + " ج.م";
+            document.getElementById('totalPending').innerText = totalPending.toLocaleString() + " ج.م";
+        }
+
+        function addInstallment() {
+            const nameInput = document.getElementById('installmentName');
+            const amountInput = document.getElementById('amount');
+            const dateInput = document.getElementById('appointment');
+            const statusInput = document.getElementById('status');
+            const notesInput = document.getElementById('notes');
+
+            if (!nameInput.value || !amountInput.value || !dateInput.value) {
+                alert("برجاء ملء الخانات الأساسية (اسم القسط، المبلغ، والتاريخ)");
+                return;
+            }
+
+            const newInstallment = {
+                name: nameInput.value,
+                amount: parseFloat(amountInput.value),
+                date: dateInput.value,
+                status: statusInput.value,
+                notes: notesInput.value
+            };
+
+            installments.push(newInstallment);
+            updateInstallmentUI();
+
+            // تصغير وتصفير عناصر الـ Form بعد الإضافة الناجحة
+            nameInput.value = "";
+            amountInput.value = "";
+            dateInput.value = "";
+            notesInput.value = "";
+            statusInput.value = "pending";
+        }
+
+        function deleteInstallment(index) {
+            installments.splice(index, 1);
+            updateInstallmentUI();
+        }
+
+        /* ── 🚪 LOGOUT HANDLER ── */
+        function handleLogout() {
+            alert("Logging out from Mizan Dashboard... See you soon!");
+        }
+    </script>
+</body>
+</html>
